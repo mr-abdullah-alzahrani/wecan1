@@ -56,6 +56,10 @@ h1,h2,h3,p{margin:0}
 .uhead h1{font-size:clamp(32px,5vw,50px);line-height:1.05}
 .uhead .ar{font-size:20px;opacity:.95}
 .uhead .rock{width:clamp(96px,16vw,140px);aspect-ratio:1;border-radius:50%;background:#ffffff2b;display:grid;place-items:center}
+.aud{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.trk{background:var(--card);color:var(--ink);border-radius:18px;padding:12px 14px;box-shadow:0 5px 0 light-dark(#e9d58f,#0a0d26);display:flex;flex-direction:column;gap:6px}
+.trk b{font-size:16px}.trk audio{width:100%;height:40px}
+.trk .num{color:var(--mute);font-size:13px}
 .adv{margin-top:16px;background:#0000002b;border-radius:16px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .adv q{font-size:18px}
 .mini{background:#fff;color:#1b2152;border-radius:999px;padding:4px 14px;font-weight:700;min-height:40px}
@@ -282,6 +286,8 @@ function home(){
   $("#fin").onclick=()=>location.hash="play-0-quiz";
 }
 
+const AU={"1":[[1,"Introduction","مقدمة"],[2,"Welcome! Classroom words","أهلًا! عبارات الفصل"],[3,"Talk Time: Hello","محادثة: مرحبًا"],[4,"What's your name?","ما اسمك؟"],[5,"Hello Chant","أنشودة التحية"],[6,"I'm fine, thank you","أنا بخير، شكرًا"],[7,"Good-bye Chant","أنشودة الوداع"],[8,"Pass the greeting","مرّر التحية"],[9,"Colors: chant and point","الألوان: أنشد وأشر"],[10,"Rainbow Chant","أنشودة قوس قزح"],[11,"Listen and touch","استمع والمس"],[12,"Alphabet","الحروف"],[13,"My name card","بطاقة اسمي"]],"2":[[14,"Talk Time: Close your eyes","محادثة: أغمض عينيك"],[15,"Do it quickly!","نفّذ بسرعة!"],[16,"Head, Shoulders, Knees, and Toes","أنشودة الرأس والأكتاف"],[17,"Body words","كلمات الجسم"],[18,"The teacher says","المعلم يقول"],[19,"Please stand up","قف من فضلك"],[20,"Be the teacher","كن المعلم"],[21,"Alphabet Chant","أنشودة الحروف"],[22,"Short, tall, and tail letters","الحروف القصيرة والطويلة وذات الذيل"]],"3":[[23,"Talk Time: This is my brother","محادثة: هذا أخي"],[24,"Let's shake hands","لنتصافح"],[25,"Five Little Monkeys","أنشودة خمسة قرود صغيرة"],[26,"Chant and change the names","أنشد وغيّر الأسماء"],[27,"Five Little Monkeys game","لعبة القرود الخمسة"],[28,"Family words","كلمات العائلة"],[29,"Five finger game","لعبة الأصابع الخمسة"],[30,"Phonics: A B C D E","الأصوات: A B C D E"],[31,"Listen and write","استمع واكتب"],[32,"Write in the air","اكتب في الهواء"]],"4":[[33,"Talk Time: How old are you?","محادثة: كم عمرك؟"],[34,"Ask three people","اسأل ثلاثة أشخاص"],[35,"Ten Little Camels","أنشودة عشرة جمال صغيرة"],[36,"Numbers 1-10","الأرقام 1-10"],[37,"Clap and guess the number","صفّق وخمّن الرقم"],[38,"Shapes 1","الأشكال 1"],[39,"Shapes 2","الأشكال 2"],[40,"Finger shapes","أشكال بالأصابع"],[41,"Phonics: F G H I J","الأصوات: F G H I J"],[42,"Listen and write","استمع واكتب"],[43,"Big air writing","الكتابة في الهواء"]],"5":[[44,"Talk Time: What's this? What's that?","محادثة: ما هذا؟ ما ذاك؟"],[45,"This is... That's...","هذا... ذاك..."],[46,"How old are they? Chant","أنشودة كم أعمارهم؟"],[47,"Change the names and chant","غيّر الأسماء وأنشد"],[48,"Ask and answer","اسأل وأجب"],[49,"Listen and check","استمع وضع علامة"],[50,"What color is it? Chant","أنشودة ما لونه؟"],[51,"What color are they?","ما لونها؟"],[52,"Phonics review A-J","مراجعة الأصوات A-J"]]};
+const audioList=id=>(AU[id]||[]).map(([t,en,ar])=>`<div class="trk"><span class="num">Track ${t}</span><b dir="ltr" style="text-align:start">${esc(en)}</b>${tr(ar)}<audio controls preload="none" src="audio/${String(t).padStart(2,"0")}.mp3"></audio></div>`).join("");
 function unit(id){
   const u=U.find(x=>x.id===id); if(!u)return home();
   document.documentElement.style.setProperty("--uc",u.c);
@@ -296,7 +302,9 @@ function unit(id){
   </div></section>
   <section class="band"><div class="wrap"><div class="games">
     ${gamesOf(u).map(g=>`<a class="game" href="#play-${u.id}-${g.k}" style="color:inherit;text-decoration:none">${pic(g.ic)}<b dir="ltr" style="text-align:start">${g.n}</b><span dir="ltr" style="text-align:start">${g.d}</span>${tr(g.a)}${starRow(starsOf(u.id,g.k))}</a>`).join("")}
-  </div></div></section>`;
+  </div></div></section>
+  <section class="band"><div class="wrap"><h2 class="ar" style="margin:0 0 6px">🎧 صوتيات الكتاب</h2><p class="ar" style="margin:0 0 14px;color:var(--mute)">استمع للحوارات والأناشيد بصوت الكتاب نفسه.</p><div class="aud">${audioList(u.id)}</div></div></section>`;
+  document.querySelectorAll('.trk audio').forEach(a=>a.addEventListener('play',()=>{speechSynthesis.cancel();document.querySelectorAll('.trk audio').forEach(b=>b!==a&&b.pause())}));
   $("#adv").onclick=()=>say(u.adv);bindTr();
 }
 
